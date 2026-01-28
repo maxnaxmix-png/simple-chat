@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>かんたんチャット</title>
+</head>
+<body>
+
+<h2>チャット</h2>
+
+<input id="name" placeholder="名前">
+<br><br>
+<input id="msg" placeholder="メッセージ">
+<button onclick="send()">送信</button>
+
+<ul id="log"></ul>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDnxLxB7fJNT8phh3Orm9_NifKf8HyyNYI",
+  authDomain: "simple-chat-18564.firebaseapp.com",
+  projectId: "simple-chat-18564",
+  storageBucket: "simple-chat-18564.firebasestorage.app",
+  messagingSenderId: "21265677599",
+  appId: "1:21265677599:web:2766bb7e026555734bc42a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const q = query(collection(db, "messages"), orderBy("time"));
+onSnapshot(q, snap => {
+  log.innerHTML = "";
+  snap.forEach(doc => {
+    const d = doc.data();
+    log.innerHTML += `<li>${d.name}：${d.text}</li>`;
+  });
+});
+
+window.send = async () => {
+  if (!name.value || !msg.value) return;
+  await addDoc(collection(db, "messages"), {
+    name: name.value,
+    text: msg.value,
+    time: Date.now()
+  });
+  msg.value = "";
+};
+</script>
+
+</body>
+</html>
